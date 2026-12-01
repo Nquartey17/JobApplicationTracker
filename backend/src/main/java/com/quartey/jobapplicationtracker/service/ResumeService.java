@@ -2,6 +2,8 @@ package com.quartey.jobapplicationtracker.service;
 
 import com.quartey.jobapplicationtracker.dto.ResumeParserResponse;
 import com.quartey.jobapplicationtracker.dto.ResumeUploadResponse;
+import com.quartey.jobapplicationtracker.entity.ParsedResume;
+import com.quartey.jobapplicationtracker.repository.ParsedResumeRepository;
 import org.springframework.core.io.Resource;
 import com.quartey.jobapplicationtracker.dto.ResumeResponse;
 import com.quartey.jobapplicationtracker.entity.Resume;
@@ -20,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import com.quartey.jobapplicationtracker.dto.ResumeParserResponse;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,24 +39,26 @@ public class ResumeService {
     private final UserRepository userRepository;
     private final Path storageDirectory;
     private final ResumeParserService resumeParserService;
+    private final ParsedResumeRepository parsedResumeRepository;
+    private final ObjectMapper objectMapper;
 
 
     public ResumeService(ResumeRepository resumeRepository,
                          UserRepository userRepository,
                          @Value("${app.upload.resume-dir:uploads/resumes}") //Using Spring Value, not lombok
-                         String uploadDirectory, ResumeParserService resumeParserService) {
+                         String uploadDirectory, ResumeParserService resumeParserService, ParsedResumeRepository parsedResumeRepository, ObjectMapper objectMapper) {
         this.resumeRepository = resumeRepository;
         this.userRepository = userRepository;
         this.storageDirectory = Paths.get(uploadDirectory)
                 .toAbsolutePath()
                 .normalize();
         this.resumeParserService = resumeParserService;
+        this.parsedResumeRepository = parsedResumeRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
-    public ResumeUploadResponse uploadResume(String name,
-                                             Integer version,
-                                             MultipartFile file,
+    public ResumeUploadResponse uploadResume(String name, Integer version, MultipartFile file,
                                              JwtAuthenticationToken authentication) {
 
         String extension = getString(name, version, file);
@@ -116,9 +120,9 @@ public class ResumeService {
         resume.setVersion(version == null ? 1 : version);
         resume.setFilePath(target.toString());
 
-        Resume savedResume = resumeRepository.save(resume);
+        Resume savedResume = resumeRepository.save(resume); // Save original resume
+        saveParsedResume(savedResume, parsedData); // Save extracted information
 
-        //
         ResumeResponse resumeResponse = new ResumeResponse(
                 savedResume.getId(),
                 savedResume.getName(),
@@ -282,5 +286,20 @@ public class ResumeService {
                     HttpStatus.INTERNAL_SERVER_ERROR, "Could not delete resume file");
         }
     }
+
+    private void saveParsedResume(Resume savedResume, ResumeParserResponse parsedData) {
+
+        ResumeParserResponse.ExtractedData extractedData = parsedData.extracted_data();
+        ParsedResume parsedResume = new ParsedResume();
+        parsedResume.setResume(savedResume);
+
+        // Converts each extracted section into JSON that Hibernate can persist in JSONB columns
+        parsedResume.setSkills(objectMapper.valueToTree(extractedData.skills()));
+        parsedResume.setEducation(objectMapper.valueToTree(extractedData.education()));
+        parsedResume.setWorkExperience(objectMapper.valueToTree(extractedData.work_experience()));
+
+        parsedResumeRepository.save(parsedResume);
+    }
+
 
 }
