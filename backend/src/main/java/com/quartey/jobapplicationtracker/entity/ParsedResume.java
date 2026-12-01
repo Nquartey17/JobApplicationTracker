@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name = "parsed_resume")
+@Table(name = "parsed_resumes")
 public class ParsedResume {
 
     @Id
