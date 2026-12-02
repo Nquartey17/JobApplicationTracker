@@ -30,6 +30,8 @@ def parse_resume(file: UploadFile = File(...)):
         education = extract_education(text)
         experience = extract_work_experience(text)
 
+        print("DEBUG WORK EXPERIENCE:", experience)
+
         return {
             "filename": file.filename,
             "extracted_data": {
