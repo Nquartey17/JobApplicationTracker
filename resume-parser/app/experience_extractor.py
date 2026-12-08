@@ -26,6 +26,12 @@ NEXT_SECTION_HEADINGS = [
 
 def extract_work_experience(text: str) -> dict:
 
+    #Default results
+    result = {
+        "experience_section": "",
+        "jobs": []
+    }
+
     # Normalize whitespace within the text
     normalized_text = re.sub(r'\s+', ' ', text)
 
@@ -38,7 +44,7 @@ def extract_work_experience(text: str) -> dict:
     start_match = re.search(start_pattern, normalized_text, re.IGNORECASE)
 
     if not start_match:
-        return {"experience_section": "", "jobs": []}
+        return result
 
     # Find the beginning of the next section
     end_pattern = (
@@ -89,12 +95,6 @@ def extract_work_experience(text: str) -> dict:
         # Remove bullet characters and extra whitespace
         job_heading = job_heading.strip("●•*- ")
 
-        # Split the heading into individual fields
-        heading_parts = [
-            part.strip()
-            for part in job_heading.split("|")
-        ]
-
         # Find the first line-like heading containing job information
         heading_match = re.search(
             r'([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*(Full Time|Part Time|Contract|Internship)',
@@ -113,11 +113,33 @@ def extract_work_experience(text: str) -> dict:
             location = None
             employment_type = None
 
-        # Extract job information
-        job_title = heading_parts[0] if len(heading_parts) > 0 else None
-        company = heading_parts[1] if len(heading_parts) > 1 else None
-        location = heading_parts[2] if len(heading_parts) > 2 else None
-        employment_type = heading_parts[3] if len(heading_parts) > 3 else None
+        # Split the entry text into bullet items
+        responsibilities = re.split(r"[●•▪◦]\s*", entry_text)
+
+        # Remove empty items and surrounding whitespace
+        responsibilities = [
+            item.strip()
+            for item in responsibilities
+            if item.strip()
+        ]
+
+        # Remove the job heading and date range from the first item,
+        # if they appear there
+        if responsibilities:
+            first_item = responsibilities[0]
+
+            if job_title and first_item.startswith(job_title):
+                first_item = first_item[len(job_title):].strip()
+
+            if match.group().strip() in first_item:
+                first_item = first_item.replace(match.group().strip(), "").strip()
+
+            responsibilities[0] = first_item
+
+        # Remove any empty item left after cleanup
+        responsibilities = [
+            item for item in responsibilities if item
+        ]
 
         jobs.append({
             "job_title": job_title,
@@ -125,8 +147,11 @@ def extract_work_experience(text: str) -> dict:
             "location": location,
             "employment_type": employment_type,
             "date_range": match.group().strip(),
-            "entry_text": entry_text
+            "entry_text": entry_text,
+            "responsibilities": responsibilities
         })
 
+    result["experience_section"] = experience_text
+    result["jobs"] = jobs
 
-    return {"experience_section": experience_text, "jobs": jobs}
+    return result
