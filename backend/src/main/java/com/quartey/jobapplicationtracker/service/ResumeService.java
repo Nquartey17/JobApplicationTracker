@@ -1,5 +1,6 @@
 package com.quartey.jobapplicationtracker.service;
 
+import com.quartey.jobapplicationtracker.dto.ParsedResumeResponse;
 import com.quartey.jobapplicationtracker.dto.ResumeParserResponse;
 import com.quartey.jobapplicationtracker.dto.ResumeUploadResponse;
 import com.quartey.jobapplicationtracker.entity.ParsedResume;
@@ -302,4 +303,33 @@ public class ResumeService {
     }
 
 
+    public ParsedResumeResponse getParsedResume(Long id, JwtAuthenticationToken authentication) {
+
+        String username = authentication.getToken().getSubject();
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        Resume resume = resumeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+
+        if (!resume.getUser().getId().equals(user.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Resume not found");
+        }
+
+        // Retrieve parsed resume
+        ParsedResume parsedResume = parsedResumeRepository.findByResume_Id(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Parsed resume data not found"));
+
+        return new ParsedResumeResponse(
+                parsedResume.getId(),
+                parsedResume.getSkills(),
+                parsedResume.getEducation(),
+                parsedResume.getWorkExperience(),
+                parsedResume.getParsedAt());
+    }
 }

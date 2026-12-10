@@ -1,5 +1,6 @@
 package com.quartey.jobapplicationtracker.controller;
 
+import com.quartey.jobapplicationtracker.dto.ParsedResumeResponse;
 import com.quartey.jobapplicationtracker.dto.ResumeResponse;
 import com.quartey.jobapplicationtracker.dto.ResumeUploadResponse;
 import com.quartey.jobapplicationtracker.service.ResumeService;
@@ -51,7 +52,6 @@ public class ResumeController {
 
     @GetMapping("/{id}/file") //Using PathVariable to extract resume ID from the URL
     public ResponseEntity<Resource> downloadResume(@PathVariable Long id, JwtAuthenticationToken authentication) {
-
         return resumeService.downloadResume(id, authentication);
     }
 
@@ -59,6 +59,11 @@ public class ResumeController {
     public ResponseEntity<Void> deleteResume(@PathVariable Long id,JwtAuthenticationToken authentication) {
         resumeService.deleteResume(id, authentication);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/parsed")
+    public ResponseEntity<ParsedResumeResponse> getParsedResume(@PathVariable Long id, JwtAuthenticationToken authentication) {
+        return ResponseEntity.ok(resumeService.getParsedResume(id, authentication));
     }
 
 }
