@@ -13,18 +13,14 @@ public class ResumeJobMatchingController {
 
     private final ResumeJobMatchingFacade matchingFacade;
 
-    public ResumeJobMatchingController(
-            ResumeJobMatchingFacade matchingFacade) {
+    public ResumeJobMatchingController(ResumeJobMatchingFacade matchingFacade) {
         this.matchingFacade = matchingFacade;
     }
 
     @GetMapping("/resumes/{resumeId}/jobs/{jobId}")
-    public SkillMatchResponse matchResumeToJob(
-            @PathVariable Long resumeId,
-            @PathVariable Long jobId,
+    public SkillMatchResponse matchResumeToJob(@PathVariable Long resumeId, @PathVariable Long jobId,
             @AuthenticationPrincipal JwtAuthenticationToken authentication) {
 
-        return matchingFacade.matchResumeToJob(
-                resumeId, jobId, authentication);
+        return matchingFacade.matchResumeToJob(resumeId, jobId, authentication);
     }
 }
