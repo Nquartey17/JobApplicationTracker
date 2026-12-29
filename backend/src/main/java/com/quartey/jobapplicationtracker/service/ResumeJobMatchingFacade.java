@@ -11,6 +11,8 @@ import com.quartey.jobapplicationtracker.repository.ResumeRepository;
 import com.quartey.jobapplicationtracker.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Database integration service - retrieves database records and coordinates the matching process
+@Service
 public class ResumeJobMatchingFacade {
 
     private final JobRepository jobRepository;
@@ -39,9 +42,9 @@ public class ResumeJobMatchingFacade {
         this.matchingService = matchingService;
     }
 
-    public SkillMatchResponse matchResumeToJob(Long resumeId, Long jobId, JwtAuthenticationToken authentication) {
+    public SkillMatchResponse matchResumeToJob(Long resumeId, Long jobId, Authentication authentication) {
 
-        String username = authentication.getToken().getSubject();
+        String username = authentication.getName();
 
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(
