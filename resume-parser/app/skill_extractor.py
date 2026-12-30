@@ -3,21 +3,45 @@ import re
 # IMPORTANT: starting with a dictionary-based skill extraction since it's beginner-friendly.
 # I can use NLP techniques to identify skills that aren't in dictionary
 # Skills  will be comp sci related for now, will expand upon later if needed
-SKILLS = [
-    "Java", "Python", "JavaScript", "C++", "PHP", "SQL", "Spring Boot", "React", "Flask", "Node.js", "FastAPI",
-    "PostgreSQL", "MySQL", "MongoDB", "AWS", "Microsoft Azure", "Docker", "Terraform"
-]
+
+# Adding aliases to skills with multiple ways to name
+SKILL_ALIASES = {
+    "Java": ["Java"],
+    "Python": ["Python"],
+    "JavaScript": ["JavaScript", "JS"],
+    "C++": ["C++"],
+    "PHP": ["PHP"],
+    "SQL": ["SQL"],
+    "Spring Boot": ["Spring Boot", "SpringBoot"],
+    "React": ["React", "React.js"],
+    "Flask": ["Flask"],
+    "Node.js": ["Node.js", "NodeJS"],
+    "FastAPI": ["FastAPI"],
+    "PostgreSQL": ["PostgreSQL", "Postgres"],
+    "MySQL": ["MySQL"],
+    "MongoDB": ["MongoDB"],
+    "AWS": ["AWS", "Amazon Web Services"],
+    "Microsoft Azure": ["Microsoft Azure", "Azure"],
+    "Docker": ["Docker"],
+    "Terraform": ["Terraform"]
+}
 
 def extract_skills(text: str) -> list[str]:
 
     matches = []
 
-    for skill in SKILLS:
+    if not text:
+        return matches
 
-        # re.escape(skill) protects special characters in skill names
-        pattern = r"(?<!\w)" + re.escape(skill) + r"(?!\w)"
+    for skill, aliases in SKILL_ALIASES.items():
 
-        if re.search(pattern, text, re.IGNORECASE):
-            matches.append(skill)
+        for alias in aliases:
+
+            # re.escape(skill) protects special characters in skill names
+            pattern = r"(?<!\w)" + re.escape(alias) + r"(?!\w)"
+
+            if re.search(pattern, text, re.IGNORECASE):
+                matches.append(skill)
+                break
 
     return matches
