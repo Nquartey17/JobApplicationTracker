@@ -23,7 +23,21 @@ SKILL_ALIASES = {
     "AWS": ["AWS", "Amazon Web Services"],
     "Microsoft Azure": ["Microsoft Azure", "Azure"],
     "Docker": ["Docker"],
-    "Terraform": ["Terraform"]
+    "Terraform": ["Terraform"],
+    "C#": ["C#"],
+    "Go": ["Go"],
+    "Ruby": ["Ruby"],
+    "TypeScript": ["TypeScript", "ts"],
+    "Angular": ["Angular"],
+    "Vue.js": ["Vue", "Vue.js"],
+    "Django": ["Django"],
+    "Express.js": ["Express", "Express.js"],
+    "GCP": ["GCP", "Google Cloud Platform"],
+    "JUnit": ["JUnit"],
+    "Git": ["Git"],
+    "GitHub": ["GitHub"],
+    "Selenium": ["Selenium"],
+    "Kubernetes": ["Kubernetes"],
 }
 
 def extract_skills(text: str) -> list[str]:
